@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">打印机和扫描仪</string>
+    <string name="service_name">网络和 USB 打印机</string>
+    <string name="options_label">打印选项</string>
+
+    <!-- Sidebar and welcome -->
+    <string name="section_printers">打印机</string>
+    <string name="section_scanners">扫描仪</string>
+    <string name="sidebar_no_printers">正在查找打印机</string>
+    <string name="sidebar_no_scanners">正在查找扫描仪</string>
+    <string name="scanner_ready">扫描仪</string>
+    <string name="welcome_searching">正在查找打印机和扫描仪</string>
+    <string name="welcome_searching_hint">请打开打印机并连接到此网络，或通过 USB 插入。你也可以通过地址手动添加。</string>
+    <string name="welcome_choose">选择一台打印机或扫描仪</string>
+    <string name="welcome_choose_hint">在左侧选择一台设备以查看状态、墨量和队列，或开始扫描。</string>
+
+    <!-- Actions -->
+    <string name="action_add_printer">添加打印机</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_more">更多</string>
+    <string name="action_test_page">打印测试页</string>
+    <string name="action_test_page_sending">正在发送测试页</string>
+    <string name="action_web_page">打印机网页</string>
+    <string name="action_remove">移除</string>
+    <string name="action_trust">信任</string>
+    <string name="action_try_again">重试</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_cancel_job">取消任务</string>
+    <string name="action_close">关闭</string>
+    <string name="action_done">完成</string>
+    <string name="action_find">查找</string>
+    <string name="action_add">添加</string>
+    <string name="action_open">打开</string>
+    <string name="action_shortcuts">键盘快捷键</string>
+    <string name="action_preview">预览</string>
+    <string name="action_scan">扫描</string>
+    <string name="action_scan_more">继续扫描下一页</string>
+    <string name="action_save">保存</string>
+    <string name="action_share">分享</string>
+    <string name="action_clear_pages">放弃页面</string>
+    <string name="action_delete_page">删除页面</string>
+    <string name="action_move_back">前移</string>
+    <string name="action_move_forward">后移</string>
+    <string name="action_rotate">旋转</string>
+    <string name="action_show_glass">返回扫描玻璃</string>
+    <string name="shortcut_next_device">下一台打印机或扫描仪</string>
+    <string name="shortcut_previous_device">上一台打印机或扫描仪</string>
+
+    <!-- Printer states and problems -->
+    <string name="stat_status">状态</string>
+    <string name="state_offline">离线</string>
+    <string name="wizard_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="state_checking">正在检查</string>
+    <string name="state_idle">就绪</string>
+    <string name="state_printing">正在打印</string>
+    <string name="state_stopped">已停止</string>
+    <string name="problem_media_empty">缺纸，请在纸盒中装入纸张。</string>
+    <string name="problem_media_jam">卡纸，请打开打印机并取出卡住的纸张。</string>
+    <string name="problem_media_low">纸张即将用完。</string>
+    <string name="problem_media_needed">打印机需要其他尺寸或类型的纸张。</string>
+    <string name="problem_toner_empty">碳粉已耗尽，请更换硒鼓/粉盒。</string>
+    <string name="problem_toner_low">碳粉不足。</string>
+    <string name="problem_ink_empty">墨水已耗尽，请更换墨盒。</string>
+    <string name="problem_ink_low">墨水不足。</string>
+    <string name="problem_door_open">机盖或舱门已打开，请将其关闭。</string>
+    <string name="problem_output_full">出纸托盘已满，请取走纸张。</string>
+    <string name="problem_tray_missing">缺少纸盒，请将其装回。</string>
+    <string name="problem_offline">打印机已离线。</string>
+    <string name="problem_paused">打印机已暂停。</string>
+    <string name="problem_shutdown">打印机正在关机。</string>
+    <string name="problem_waste_full">废墨收集盒已满，请更换。</string>
+    <string name="problem_other">打印机报告了问题，请查看其屏幕。</string>
+    <string name="problem_not_accepting">打印机当前不接受新任务。</string>
+
+    <!-- Device errors -->
+    <string name="error_unreachable">无响应，请检查设备是否已开机并连接。</string>
+    <string name="error_certificate">此打印机显示了不同的安全证书。仅在你更换或重置过该打印机时信任它。</string>
+    <string name="error_refused">打印机拒绝了请求。</string>
+    <string name="error_bad_answer">打印机返回了无法识别的响应。</string>
+    <string name="error_cancel_job">无法取消该任务。</string>
+    <string name="error_no_browser">没有可打开网页的应用。</string>
+
+    <!-- Supplies, queue and features -->
+    <string name="section_supplies">墨水与碳粉</string>
+    <string name="supply_level">%1$d%%</string>
+    <string name="supply_low">偏低，%1$d%%</string>
+    <string name="supply_empty">已耗尽</string>
+    <string name="supply_unknown">余量未知</string>
+    <string name="section_queue">打印队列</string>
+    <string name="queue_empty">没有等待中的任务</string>
+    <string name="job_untitled">任务 %1$d</string>
+    <string name="job_pending">等待中</string>
+    <string name="job_held">已挂起</string>
+    <string name="job_printing">正在打印</string>
+    <string name="job_stopped">已停止</string>
+    <string name="job_canceled">已取消</string>
+    <string name="job_aborted">失败</string>
+    <string name="job_completed">已打印</string>
+    <string name="section_features">支持的功能</string>
+    <string name="feature_connection">连接方式</string>
+    <string name="feature_color">色彩</string>
+    <string name="feature_color_yes">彩色和黑白</string>
+    <string name="feature_color_no">仅黑白</string>
+    <string name="feature_duplex">双面打印</string>
+    <string name="feature_duplex_yes">支持</string>
+    <string name="feature_duplex_no">不支持</string>
+    <string name="feature_paper">纸张尺寸</string>
+    <string name="feature_formats">文档格式</string>
+    <string name="feature_resolution">分辨率</string>
+    <string name="feature_copies">单次最大份数</string>
+    <string name="feature_id">打印机 ID</string>
+    <string name="format_pdf">PDF</string>
+    <string name="format_pwg">PWG 光栅</string>
+    <string name="format_urf">Apple 光栅</string>
+    <string name="connection_usb">USB</string>
+    <string name="connection_network">网络</string>
+    <string name="connection_network_secure">网络（加密）</string>
+
+    <!-- Messages -->
+    <string name="message_test_page_sent">已向 %1$s 发送测试页。</string>
+    <string name="message_printer_added">已添加 %1$s。</string>
+    <string name="message_printer_removed">已移除 %1$s。</string>
+    <string name="message_scan_saved">已保存到 %1$s。</string>
+
+    <!-- Add, remove, trust, cancel -->
+    <string name="add_title">添加打印机</string>
+    <string name="add_hint">输入打印机地址，可在打印机屏幕或其网络信息页查看。</string>
+    <string name="add_address">地址</string>
+    <string name="add_checking">正在查找打印机</string>
+    <string name="add_error_address">不是有效的打印机地址。示例：192.168.0.20 或 ipp://printer.local/ipp/print</string>
+    <string name="add_error_no_printer">此地址没有打印机响应，请检查后重试。</string>
+    <string name="remove_title">要移除 %1$s 吗？</string>
+    <string name="remove_text">之后可随时通过地址重新添加。</string>
+    <string name="trust_title">要信任 %1$s 的新证书吗？</string>
+    <string name="trust_text">仅在你重置或更换过该打印机时信任，否则可能是其他设备在冒充它。</string>
+    <string name="cancel_job_title">要取消此任务吗？</string>
+    <string name="cancel_job_text">%1$s 将不会在 %2$s 上打印。</string>
+    <string name="clear_pages_text">尚未保存的扫描页面将会丢失。</string>
+
+    <!-- Print jobs, in the system print screens -->
+    <string name="job_status_preparing">正在准备</string>
+    <string name="job_status_sending">正在发送到打印机</string>
+    <string name="job_error_printer_gone">该打印机已不可用。</string>
+    <string name="job_error_no_document">无法读取该文档。</string>
+    <string name="job_error_format">打印机不支持打印此类文档。</string>
+    <string name="job_error_not_accepting">打印机当前不接受任务，请检查其屏幕。</string>
+    <string name="job_error_busy">打印机正忙，请稍后重试。</string>
+    <string name="job_error_not_authorized">打印机需要登录凭据，但此应用未提供。</string>
+    <string name="job_error_refused">打印机拒绝了该任务。</string>
+    <string name="job_error_connection">与打印机的连接已断开。</string>
+    <string name="job_error_aborted">打印机已中止该任务。</string>
+    <string name="job_error_other">无法打印该任务。</string>
+    <string name="options_quality">打印质量</string>
+    <string name="quality_draft">草稿</string>
+    <string name="quality_normal">标准</string>
+    <string name="quality_high">高质量</string>
+
+    <!-- Test page -->
+    <string name="test_page_job_name">测试页</string>
+    <string name="test_page_title">测试页</string>
+    <string name="test_page_hint">边框、色彩和灰阶过渡应均匀清晰。</string>
+    <string name="test_page_printer">打印机：%1$s</string>
+    <string name="test_page_model">型号：%1$s</string>
+    <string name="test_page_paper">纸张：%1$s</string>
+    <string name="test_page_date">打印时间：%1$s</string>
+    <string name="test_page_system">由 LineageOS for PCs 发送</string>
+    <string name="test_page_sample">%1$d pt: The quick brown fox jumps over the lazy dog. 0123456789 测试字体清晰度</string>
+
+    <!-- Scanning -->
+    <string name="section_scan_settings">扫描设置</string>
+    <string name="field_source">来源</string>
+    <string name="field_color">色彩</string>
+    <string name="field_resolution">分辨率</string>
+    <string name="field_area">区域</string>
+    <string name="field_save_as">保存格式</string>
+    <string name="source_flatbed">平板玻璃</string>
+    <string name="source_feeder">自动进纸器</string>
+    <string name="source_feeder_duplex">自动进纸器（双面）</string>
+    <string name="color_color">彩色</string>
+    <string name="color_gray">灰度</string>
+    <string name="color_black_white">黑白</string>
+    <string name="resolution_dpi">%1$d dpi</string>
+    <string name="area_full">整块玻璃</string>
+    <string name="area_a4">A4</string>
+    <string name="area_letter">Letter</string>
+    <string name="area_a5">A5</string>
+    <string name="area_photo">照片 10 × 15 cm</string>
+    <string name="area_custom">选定区域</string>
+    <string name="save_pdf">PDF（所有页面合并为一个文件）</string>
+    <string name="save_jpeg">JPEG（每页一张图片）</string>
+    <string name="save_png">PNG（每页一张图片）</string>
+    <string name="scan_feeder_empty_hint">请将纸张放入自动进纸器。</string>
+    <string name="scan_shortcut_hint">按 %1$s 继续扫描下一页。</string>
+    <string name="glass_hint">点击“预览”查看玻璃上的内容，拖动以框选扫描区域。</string>
+    <string name="page_of">第 %1$d 页，共 %2$d 页</string>
+    <string name="pages_none">尚无页面</string>
+    <string name="pages_hint">已扫描的页面会显示在这里。右键单击页面可移动、旋转或删除。</string>
+    <string name="busy_connecting">正在连接扫描仪</string>
+    <string name="busy_preview">正在生成预览</string>
+    <string name="busy_scanning">正在扫描</string>
+    <string name="busy_saving">正在保存</string>
+    <string name="busy_sharing">正在准备分享</string>
+    <string name="scan_error">扫描未完成，请重试。</string>
+    <string name="scan_error_preview">预览未完成，请重试。</string>
+    <string name="scan_error_feeder_empty">自动进纸器为空，请放入纸张后重试。</string>
+    <string name="scan_error_save">无法保存页面。</string>
+
+    <!-- Printer drivers (CUPS in a Linux container) -->
+    <string name="action_add_driver_printer">使用驱动添加打印机</string>
+    <string name="action_back">返回</string>
+    <string name="action_next">下一步</string>
+    <string name="action_cups_page">打开 CUPS 页面</string>
+    <string name="action_install_drivers">安装驱动</string>
+    <string name="action_remove_drivers">移除驱动</string>
+    <string name="drivers_title">打印机驱动</string>
+    <string name="drivers_hint">适用于必须使用驱动程序的打印机。大多数现代打印机无需安装驱动。</string>
+    <string name="drivers_absent_short">未安装</string>
+    <string name="drivers_absent_title">尚未安装驱动</string>
+    <string name="drivers_absent_text">如果你的打印机无法被发现或打印效果异常，请安装驱动。约需下载 1 GB。</string>
+    <string name="drivers_installing_short">安装中</string>
+    <string name="drivers_installing_title">正在安装打印机驱动</string>
+    <string name="drivers_installing_hint">这可能需要几分钟，期间你可以继续使用电脑。</string>
+    <string name="drivers_ready_short">已安装</string>
+    <string name="drivers_ready_title">驱动已安装</string>
+    <string name="drivers_removing">正在移除驱动</string>
+    <string name="drivers_space">占用空间</string>
+    <string name="drivers_not_running">驱动服务未能启动，请选择“刷新”重试。</string>
+    <string name="drivers_queues_title">使用驱动的打印机</string>
+    <string name="drivers_queues_empty">尚未添加打印机。</string>
+    <string name="drivers_step_download">正在下载</string>
+    <string name="drivers_step_extract">正在准备</string>
+    <string name="drivers_step_packages">正在安装驱动</string>
+    <string name="drivers_step_configure">正在准备打印环境</string>
+    <string name="drivers_error_no_linux">打印机驱动需要 Linux 环境，但此系统未包含该环境。</string>
+    <string name="drivers_error_download">下载失败，请检查网络连接后重试。</string>
+    <string name="drivers_error_space">可用空间不足，请释放空间后重试。</string>
+    <string name="drivers_error_packages">无法安装驱动，请检查网络连接后重试。</string>
+    <string name="drivers_error_start">驱动未能启动，请重试。</string>
+    <string name="drivers_error_list">无法读取驱动列表，请重试。</string>
+    <string name="drivers_error_add">无法添加此打印机，请尝试其他驱动。</string>
+    <string name="drivers_error_address">请选择一台打印机或输入其地址。</string>
+    <string name="drivers_error_remove_queue">无法移除 %1$s。</string>
+    <string name="install_drivers_title">要安装打印机驱动吗？</string>
+    <string name="install_drivers_text">将下载并安装约 1 GB 内容，日后可随时移除。</string>
+    <string name="remove_drivers_title">要移除打印机驱动吗？</string>
+    <string name="remove_drivers_text">依赖这些驱动的打印机也会一并移除。</string>
+    <string name="remove_queue_text">你可以随时在“打印机驱动”中重新添加。</string>
+    <string name="message_drivers_removing">正在移除打印机驱动。</string>
+    <string name="wizard_device_title">选择哪台打印机？</string>
+    <string name="wizard_device_hint">选择打印机，或输入网络打印机的地址。</string>
+    <string name="wizard_looking">正在查找打印机</string>
+    <string name="wizard_no_devices">未找到打印机，请通过 USB 连接或输入其地址。</string>
+    <string name="wizard_address">网络打印机地址</string>
+    <string name="wizard_network_at">网络，%1$s</string>
+    <string name="wizard_driver_title">选择哪个驱动？</string>
+    <string name="wizard_loading_drivers">正在读取驱动列表</string>
+    <string name="wizard_search">按品牌或型号搜索</string>
+    <string name="wizard_suggested">最适合此打印机</string>
+    <string name="wizard_all_drivers">全部驱动</string>
+    <string name="wizard_no_drivers">没有匹配的驱动，请尝试仅输入品牌名。</string>
+    <string name="wizard_name_title">为打印机命名</string>
+    <string name="wizard_name_hint">此名称会显示在所有应用的打印界面中。</string>
+    <string name="wizard_name">名称</string>
+    <string name="wizard_driver_chosen">驱动：%1$s</string>
+    <string name="wizard_adding">正在添加打印机</string>
+
+    <plurals name="pages_count">
+        <item quantity="other">%1$d 页</item>
+    </plurals>
+    <plurals name="jobs_count">
+        <item quantity="other">%1$d 个任务</item>
+    </plurals>
+    <plurals name="job_pages_done">
+        <item quantity="other">已打印 %1$d 页</item>
+    </plurals>
+    <plurals name="clear_pages_title">
+        <item quantity="other">要放弃 %1$d 页吗？</item>
+    </plurals>
+</resources>
