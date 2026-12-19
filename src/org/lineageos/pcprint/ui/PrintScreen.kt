@@ -15,13 +15,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -118,7 +121,9 @@ fun PrintScreen(vm: MainViewModel) {
     }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer).onPreviewKeyEvent { handleKey(vm, it) }) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Clear of the system bars: the top status bar of the two-bar layout covers a maximized or fullscreen
+        // window. The context menu stays outside, its position is in window coordinates.
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val isCompact = maxWidth < COMPACT_WINDOW
             Row(Modifier.fillMaxSize()) {
                 Sidebar(vm, isCompact)
@@ -126,7 +131,7 @@ fun PrintScreen(vm: MainViewModel) {
             }
         }
         ContextMenuHost(vm)
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp))
     }
     AppDialogs(vm)
 }
