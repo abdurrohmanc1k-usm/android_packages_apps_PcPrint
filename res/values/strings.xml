@@ -33,6 +33,7 @@
     <string name="action_add">Add</string>
     <string name="action_open">Open</string>
     <string name="action_shortcuts">Keyboard shortcuts</string>
+    <string name="action_find_wsd">Find older network scanners</string>
     <string name="action_preview">Preview</string>
     <string name="action_scan">Scan</string>
     <string name="action_scan_more">Scan another page</string>
@@ -174,6 +175,7 @@
     <string name="field_resolution">Resolution</string>
     <string name="field_area">Area</string>
     <string name="field_save_as">Save as</string>
+    <string name="field_save_in">Save in</string>
     <string name="source_flatbed">Glass</string>
     <string name="source_feeder">Document feeder</string>
     <string name="source_feeder_duplex">Document feeder, both sides</string>
@@ -190,6 +192,8 @@
     <string name="save_pdf">PDF, all pages in one file</string>
     <string name="save_jpeg">JPEG, one image per page</string>
     <string name="save_png">PNG, one image per page</string>
+    <string name="folder_scans">Scans folder in Documents or Pictures</string>
+    <string name="folder_downloads">Downloads</string>
     <string name="scan_feeder_empty_hint">Put the pages in the document feeder.</string>
     <string name="scan_shortcut_hint">%1$s scans one more page.</string>
     <string name="glass_hint">Preview to see what is on the glass. Drag to mark the area to scan.</string>

@@ -14,8 +14,8 @@ import org.lineageos.pcprint.core.ScanChoices
 import org.lineageos.pcprint.core.ScanPlanner
 import org.lineageos.pcprint.core.ScannerEntry
 import org.lineageos.pcprint.core.escl.ColorMode
-import org.lineageos.pcprint.core.escl.EsclClient
 import org.lineageos.pcprint.core.escl.NoMorePagesException
+import org.lineageos.pcprint.core.escl.ScanClient
 import org.lineageos.pcprint.core.escl.ScanSettings
 import org.lineageos.pcprint.core.escl.ScanSource
 import org.lineageos.pcprint.core.escl.ScannedDocument
@@ -41,7 +41,7 @@ data class ScanPage(
 /** The job ended before the first page: an empty document feeder, most of the time. */
 class NoPagesException : IOException("the scanner sent no page")
 
-/** Scans with eSCL: the preview (low resolution, the whole glass) and the real scan, page by page. */
+/** Scans with eSCL or WS-Scan: the preview (low resolution, the whole glass) and the real scan, page by page. */
 class ScanJobs(private val connections: Connections, private val pagesDir: File) {
     fun capabilities(entry: ScannerEntry): ScannerCaps = connections.withScanner(entry) { it.capabilities() }
 
@@ -79,7 +79,7 @@ class ScanJobs(private val connections: Connections, private val pagesDir: File)
         connections.withScanner(entry) { client -> runJob(client, settings, isCancelled, onPage) }
     }
 
-    private fun runJob(client: EsclClient, settings: ScanSettings, isCancelled: () -> Boolean, onPage: (ScanPage) -> Unit) {
+    private fun runJob(client: ScanClient, settings: ScanSettings, isCancelled: () -> Boolean, onPage: (ScanPage) -> Unit) {
         val job = client.createJob(settings)
         try {
             var count = 0

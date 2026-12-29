@@ -25,6 +25,7 @@ import android.hardware.usb.UsbManager
 import org.lineageos.pcprint.drivers.CupsDrivers
 import org.lineageos.pcprint.drivers.DriversState
 import org.lineageos.pcprint.net.NetworkDiscovery
+import org.lineageos.pcprint.net.WsdDiscovery
 import org.lineageos.pcprint.usb.UsbBridge
 import org.lineageos.pcprint.usb.UsbIppDevice
 import org.lineageos.pcprint.usb.UsbPrinters
@@ -54,6 +55,7 @@ class PrintServices(val app: Application) {
     val status = PrinterStatusRepository(connections)
     val drivers = CupsDrivers(app, settings::portForUsb, ::userName)
     val usbBridge = UsbBridge(app.getSystemService(UsbManager::class.java), settings::portForUsb)
+    val wsd = WsdDiscovery(scope, settings)
 
     /** USB printers whose eSCL server answered: they scan too. */
     private val usbScanners = MutableStateFlow<Set<String>>(emptySet())
@@ -66,16 +68,30 @@ class PrintServices(val app: Application) {
         (devices.map(::usbPrinterOf) + found + added + queues).sortedWith(compareBy({ it.origin != Origin.USB }, { it.name.lowercase() }))
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    val scanners: StateFlow<List<ScannerEntry>> = combine(network.records, usb.devices, usbScanners) { records, devices, scanning ->
+    val scanners: StateFlow<List<ScannerEntry>> = combine(network.records, usb.devices, usbScanners, wsd.scanners) { records, devices, scanning, wsdFound ->
         val found = ServiceRecords.scannersOf(records.values.toList())
         val usbFound = devices.filter { it.key in scanning }.map(::usbScannerOf)
-        (usbFound + found).sortedWith(compareBy({ it.origin != Origin.USB }, { it.name.lowercase() }))
+        (usbFound + found + withoutEsclTwins(wsdFound, found)).sortedWith(compareBy({ it.origin != Origin.USB }, { it.name.lowercase() }))
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** A scanner that speaks both is used over eSCL: same id (UUID) or same address. */
+    private fun withoutEsclTwins(wsdFound: List<ScannerEntry>, found: List<ScannerEntry>): List<ScannerEntry> {
+        val ids = found.map { it.id }.toSet()
+        val hosts = found.flatMap { it.endpoints }.filterIsInstance<Endpoint.Network>().map { it.host }.toSet()
+        return wsdFound.filter { entry -> entry.id !in ids && entry.endpoints.filterIsInstance<Endpoint.Network>().none { it.host in hosts } }
+    }
 
     private var users = 0
 
     init {
         usb.devices.onEach { devices -> devices.filter { probedUsb.add(it.key) }.forEach(::probeUsbScanner) }.launchIn(scope)
+        settings.isWsdEnabled.onEach { refreshWsd() }.launchIn(scope)
+    }
+
+    /** WS-Scan discovery runs while a window or the print service is open and the person turned it on. */
+    @Synchronized
+    private fun refreshWsd() {
+        if (users > 0 && settings.isWsdEnabled.value) wsd.refresh() else wsd.stop()
     }
 
     /** The app's windows and the print service each start discovery while they need it. */
@@ -86,6 +102,7 @@ class PrintServices(val app: Application) {
         network.start()
         usb.start()
         refreshDrivers()
+        refreshWsd()
     }
 
     /** Reads the drivers' state and queues, and keeps a USB bridge for every USB printer with a queue. */
@@ -100,13 +117,16 @@ class PrintServices(val app: Application) {
     @Synchronized
     fun stopDiscovery() {
         users = (users - 1).coerceAtLeast(0)
-        if (users == 0) network.stop()
+        if (users > 0) return
+        network.stop()
+        wsd.stop()
     }
 
     fun refreshDiscovery() {
         network.restart()
         usb.refresh()
         refreshDrivers()
+        refreshWsd()
     }
 
     private fun usbPrinterOf(device: UsbIppDevice) = PrinterEntry(

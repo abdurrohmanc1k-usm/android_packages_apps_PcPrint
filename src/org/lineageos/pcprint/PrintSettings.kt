@@ -3,6 +3,7 @@ package org.lineageos.pcprint
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.lineageos.pcprint.core.SaveFolder
 import org.lineageos.pcprint.core.SavedPrinter
 import org.lineageos.pcprint.core.SavedPrinters
 import org.lineageos.pcprint.core.http.CertificatePins
@@ -13,6 +14,21 @@ class PrintSettings(context: Context) : CertificatePins {
     private val pins = context.getSharedPreferences("certificates", Context.MODE_PRIVATE)
     private val _saved = MutableStateFlow(SavedPrinters.decode(prefs.getString(KEY_SAVED, "").orEmpty()))
     val saved: StateFlow<List<SavedPrinter>> = _saved
+
+    private val _isWsdEnabled = MutableStateFlow(prefs.getBoolean(KEY_WSD, false))
+
+    /** Whether the app also looks for WS-Scan ("WSD") scanners; off until the person turns it on. */
+    val isWsdEnabled: StateFlow<Boolean> = _isWsdEnabled
+
+    fun setWsdEnabled(isEnabled: Boolean) {
+        _isWsdEnabled.value = isEnabled
+        prefs.edit().putBoolean(KEY_WSD, isEnabled).apply()
+    }
+
+    /** The folder the last scans were saved in. */
+    var saveFolder: SaveFolder
+        get() = SaveFolder.entries.firstOrNull { it.name == prefs.getString(KEY_SAVE_FOLDER, null) } ?: SaveFolder.SCANS
+        set(value) = prefs.edit().putString(KEY_SAVE_FOLDER, value.name).apply()
 
     fun addPrinter(printer: SavedPrinter) = savePrinters(_saved.value.filterNot { it.id == printer.id } + printer)
 
@@ -58,6 +74,8 @@ class PrintSettings(context: Context) : CertificatePins {
     companion object {
         private const val KEY_SAVED = "saved_printers"
         private const val KEY_USB_PORTS = "usb_bridge_ports"
+        private const val KEY_WSD = "find_wsd_scanners"
+        private const val KEY_SAVE_FOLDER = "scan_save_folder"
         private const val FIRST_BRIDGE_PORT = 9101
     }
 }

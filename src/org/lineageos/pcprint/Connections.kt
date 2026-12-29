@@ -5,13 +5,16 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.SSLException
 import org.lineageos.pcprint.core.Endpoint
 import org.lineageos.pcprint.core.PrinterEntry
+import org.lineageos.pcprint.core.ScanProtocol
 import org.lineageos.pcprint.core.ScannerEntry
 import org.lineageos.pcprint.core.escl.EsclClient
+import org.lineageos.pcprint.core.escl.ScanClient
 import org.lineageos.pcprint.core.http.CertificateChangedException
 import org.lineageos.pcprint.core.http.HttpStatusException
 import org.lineageos.pcprint.core.http.HttpTransport
 import org.lineageos.pcprint.core.http.SocketTransport
 import org.lineageos.pcprint.core.ipp.IppClient
+import org.lineageos.pcprint.core.wsd.WsdScanClient
 import org.lineageos.pcprint.usb.UsbPrinters
 
 /** The device is not plugged in or cannot be reached by any of its addresses. */
@@ -40,17 +43,24 @@ class Connections(
     fun <T> withPrinter(entry: PrinterEntry, block: (IppClient) -> T): T =
         tryEndpoints(entry.id, entry.preferredEndpoints) { endpoint -> ippClientFor(endpoint)?.let(block) }
 
-    fun <T> withScanner(entry: ScannerEntry, block: (EsclClient) -> T): T =
-        tryEndpoints(entry.id, entry.preferredEndpoints) { endpoint ->
-            transportFor(endpoint)?.let { block(EsclClient(it, endpoint.path)) }
+    /** The client of each scan protocol, on a transport to the endpoint's resource. */
+    private val scanClients: Map<ScanProtocol, (HttpTransport, Endpoint) -> ScanClient> = mapOf(
+        ScanProtocol.ESCL to { transport, endpoint -> EsclClient(transport, endpoint.path) },
+        ScanProtocol.WSD to { transport, endpoint -> WsdScanClient(transport, endpoint.path, userName()) },
+    )
+
+    fun <T> withScanner(entry: ScannerEntry, block: (ScanClient) -> T): T =
+        tryEndpoints(entry.id, entry.preferredEndpoints, hasTlsTwins = entry.protocol == ScanProtocol.ESCL) { endpoint ->
+            transportFor(endpoint)?.let { block(scanClients.getValue(entry.protocol)(it, endpoint)) }
         }
 
     /**
      * The remembered endpoint first, then the others, then the TLS twin of each plain one: printers that
-     * only speak TLS answer plain IPP with 426 Upgrade Required.
+     * only speak TLS answer plain IPP with 426 Upgrade Required. WS-Scan services have no TLS twin.
      */
-    private fun <T> tryEndpoints(id: String, endpoints: List<Endpoint>, attempt: (Endpoint) -> T?): T {
-        val twins = endpoints.filterIsInstance<Endpoint.Network>().filter { !it.isTls }.map { it.copy(isTls = true) }
+    private fun <T> tryEndpoints(id: String, endpoints: List<Endpoint>, hasTlsTwins: Boolean = true, attempt: (Endpoint) -> T?): T {
+        val plain = endpoints.filterIsInstance<Endpoint.Network>().filter { !it.isTls && hasTlsTwins }
+        val twins = plain.map { it.copy(isTls = true) }
         val all = (endpoints + twins).distinct()
         val ordered = listOfNotNull(working[id]?.takeIf { it in all }) + all.filter { it != working[id] }
         var failure: Throwable? = null

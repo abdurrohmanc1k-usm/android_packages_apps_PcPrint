@@ -13,6 +13,9 @@ enum class SaveFormat(val mime: String, val extension: String) {
     PNG("image/png", "png"),
 }
 
+/** Where saved scans go: Documents/Scans and Pictures/Scans, or the Download folder. */
+enum class SaveFolder { SCANS, DOWNLOADS }
+
 /** The area to scan: the whole glass, a paper size, or what was marked on the preview. */
 enum class AreaPreset(val widthMm: Double, val heightMm: Double) {
     FULL(0.0, 0.0),
@@ -45,6 +48,7 @@ data class ScanChoices(
     val saveFormat: SaveFormat,
     val area: AreaPreset,
     val selection: Selection = Selection.ALL,
+    val folder: SaveFolder = SaveFolder.SCANS,
 )
 
 object ScanPlanner {
