@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Search
@@ -44,6 +45,7 @@ import org.lineageos.pcprint.core.drivers.DriverChoice
 import org.lineageos.pcprint.core.drivers.DriverTarget
 import org.lineageos.pcprint.drivers.WizardState
 import org.lineageos.pcprint.drivers.WizardStep
+import org.lineageos.pcui.scroll.desktopScroll
 
 private val STEP_TITLES: Map<WizardStep, Int> = mapOf(
     WizardStep.DEVICE to R.string.wizard_device_title,
@@ -117,7 +119,8 @@ private fun DeviceStep(vm: MainViewModel, state: WizardState) {
         Text(stringResource(R.string.wizard_no_devices), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Column(Modifier.heightIn(max = 260.dp)) {
-        LazyColumn {
+        val targetList = rememberLazyListState()
+        LazyColumn(Modifier.desktopScroll(targetList), state = targetList) {
             items(state.targets) { target ->
                 ChoiceRow(state.target == target && state.address.isBlank(), { wizard.chooseTarget(target) }) {
                     Icon(targetIconOf(target is DriverTarget.Usb), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -161,7 +164,8 @@ private fun DriverStep(vm: MainViewModel, state: WizardState) {
         modifier = Modifier.fillMaxWidth().onFocusChanged { vm.isTyping = it.isFocused },
     )
     val suggested = state.suggested
-    LazyColumn(Modifier.heightIn(max = 340.dp)) {
+    val driverList = rememberLazyListState()
+    LazyColumn(Modifier.heightIn(max = 340.dp).desktopScroll(driverList), state = driverList) {
         if (suggested.isNotEmpty() && state.query.isBlank()) {
             item { ListLabel(R.string.wizard_suggested) }
             items(suggested, key = { "s:" + it.name }) { DriverRow(vm, state, it) }

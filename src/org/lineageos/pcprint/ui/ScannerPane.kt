@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,7 +33,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -103,6 +103,8 @@ import org.lineageos.pcprint.core.escl.InputCaps
 import org.lineageos.pcprint.core.escl.ScanSource
 import org.lineageos.pcprint.scan.Images
 import org.lineageos.pcprint.scan.ScanPage
+import org.lineageos.pcui.scroll.desktopScroll
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 private const val SETTINGS_WIDTH = 320
 private const val PAGES_HEIGHT = 232
@@ -237,7 +239,7 @@ private fun ScanSettingsCard(
 ) {
     val caps = state.caps ?: return
     val isFree = state.busy == null
-    val scroll = Modifier.verticalScroll(rememberScrollState()).takeIf { isScrolling } ?: Modifier
+    val scroll = Modifier.desktopVerticalScroll(rememberScrollState()).takeIf { isScrolling } ?: Modifier
     Surface(modifier, shape = CARD_SHAPE, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.then(scroll).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             CardHeader(stringResource(R.string.section_scan_settings), icon = Icons.Filled.Tune, accent = Accent.SECONDARY)
@@ -454,7 +456,11 @@ private fun PagesCard(vm: MainViewModel, entry: ScannerEntry, state: ScannerStat
             }
             val listState = rememberLazyListState()
             LaunchedEffect(pages.size) { listState.animateScrollToItem(pages.lastIndex) }
-            LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize()) {
+            LazyRow(
+                state = listState,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize().desktopScroll(listState, Orientation.Horizontal),
+            ) {
                 itemsIndexed(pages, key = { _, page -> page.id }) { index, page ->
                     PageThumb(vm, entry, page, index, isSelected = state.selectedPage == index)
                 }
