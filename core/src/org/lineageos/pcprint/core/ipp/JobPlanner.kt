@@ -1,10 +1,23 @@
 package org.lineageos.pcprint.core.ipp
 
-/** Formats the app can send, best first. */
-enum class DocumentFormat(val mime: String) {
-    PDF("application/pdf"),
-    PWG_RASTER("image/pwg-raster"),
-    URF("image/urf"),
+/** Formats the app can send, best first, and the bytes each one starts with. */
+enum class DocumentFormat(val mime: String, private val magic: String) {
+    PDF("application/pdf", "%PDF"),
+    PWG_RASTER("image/pwg-raster", "RaS2"),
+    URF("image/urf", "UNIRAST"),
+    ;
+
+    private fun startsWith(head: ByteArray): Boolean {
+        val bytes = magic.toByteArray(Charsets.US_ASCII)
+        return head.size >= bytes.size && bytes.indices.all { head[it] == bytes[it] }
+    }
+
+    companion object {
+        fun of(mime: String?): DocumentFormat? = entries.firstOrNull { it.mime == mime }
+
+        /** The format a document is in, from its first bytes. */
+        fun sniff(head: ByteArray): DocumentFormat? = entries.firstOrNull { it.startsWith(head) }
+    }
 }
 
 /** print-quality values. */
@@ -71,16 +84,19 @@ object JobPlanner {
         // Printers make copies of a PDF; of a raster stream many cannot (they cannot read it twice) and
         // ignore "copies" (an Epson answers Validate-Job with ok-ignored), so raster copies are in the stream.
         val canCopy = format == DocumentFormat.PDF && options.copies > 1 && description.copiesMax >= options.copies
-        val attributes = buildList {
-            if (canCopy) add(integer("copies", options.copies))
-            pick(options.sides, description.sides)?.let { add(keyword("sides", it)) }
-            colorModeFor(description, options)?.let { add(keyword("print-color-mode", it)) }
-            options.quality?.takeIf { it in description.qualities }?.let { add(enumOf("print-quality", it)) }
-            add(keyword("media", options.media))
-            if (format == DocumentFormat.PDF && "fit" in description.scalings) add(keyword("print-scaling", "fit"))
-        }
+        val attributes = ticketOf(description, options, format, withCopies = canCopy)
         val raster = if (format == DocumentFormat.PDF) null else rasterPlan(description, options, format)
         return JobPlan(format, attributes, raster, if (canCopy) 1 else options.copies)
+    }
+
+    /** The job attributes of a document in [format]; copies only when the printer makes them. */
+    fun ticketOf(description: PrinterDescription, options: PrintOptions, format: DocumentFormat, withCopies: Boolean): List<IppAttribute> = buildList {
+        if (withCopies) add(integer("copies", options.copies))
+        pick(options.sides, description.sides)?.let { add(keyword("sides", it)) }
+        colorModeFor(description, options)?.let { add(keyword("print-color-mode", it)) }
+        options.quality?.takeIf { it in description.qualities }?.let { add(enumOf("print-quality", it)) }
+        add(keyword("media", options.media))
+        if (format == DocumentFormat.PDF && "fit" in description.scalings) add(keyword("print-scaling", "fit"))
     }
 
     private fun pick(value: String, supported: List<String>): String? = value.takeIf { it in supported }

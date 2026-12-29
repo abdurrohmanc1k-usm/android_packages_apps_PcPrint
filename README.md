@@ -111,6 +111,49 @@ The page "Printer drivers" ("Drivers de impressora", at the bottom of the sideba
 The app runs as `android.uid.system`, which `pc-containerd` trusts; commands run as the container's root on a pty
 (`exec` with `pty`), each ending with a mark of its exit status, since the protocol reports none.
 
+### Printer sharing (optional, off by default)
+
+A printer this computer reaches (USB, a queue of the printer drivers, or a printer added by address, for
+example one on another network only the PC reaches) can be shared with the phones, tablets and computers on
+the same network. The printer's page has a **Sharing** card with **Share this printer**, off until the person
+turns it on. A shared printer is an IPP Everywhere / AirPrint printer on this computer:
+
+- **Found like any network printer**: `NsdManager` announces `_ipp._tcp` (and `_ipps._tcp` when TLS could be
+  set up) with the `_universal` subtype iPhones look for and `_print`, and the Bonjour Printing / AirPrint TXT
+  keys: `rp`, `ty`, `product`, `note`, `adminurl`, `pdl`, `URF`, `UUID`, `Color`, `Duplex`, `Copies`,
+  `PaperMax`, `TLS`, `air=none`. The name is "Printer @ Computer". iPhones and iPads (AirPrint), Android's
+  default print service and Mopria, macOS, Windows and Linux (CUPS, driverless) print to it without a driver.
+- **IPP server in the app** (`core/share/`): Print-Job, Validate-Job, Create-Job + Send-Document, Cancel-Job,
+  Get-Job-Attributes, Get-Jobs and Get-Printer-Attributes, HTTP/1.1 with keep-alive, `100 Continue` and chunked
+  bodies, gzip documents. Port 8632 (plain) and 8633 (TLS), or any free port when those are taken (631 needs
+  root). The printer attributes are the printer's own (paper sizes with margins, color, two-sided, quality,
+  supplies, state) with the server's URIs, name, UUID, formats, operations and queue in their place;
+  attributes that point at the printer's own web server are left out.
+- **Formats**: PDF, PWG raster (`image/pwg-raster`) and Apple raster (`image/urf`), or
+  `application/octet-stream` (the format is read from the first bytes). PDF is printed the way the app prints
+  its own: as is when the printer takes PDF, rendered into its raster otherwise (`JobSender`). A raster the
+  printer takes goes as is; PWG and Apple raster are rewritten into each other row by row
+  (`RasterTranscoder`, 8-bit gray and sRGB), so a printer that only knows one still gets jobs from iPhones and
+  from Android. Copies the printer cannot make of a raster are sent again. `finishings`, `output-bin`,
+  `print-content-optimize` and `print-rendering-intent` go on to the printer when it supports them.
+- **Through the existing paths**: jobs go out through the printer's own connection (`Connections`: network,
+  IPP over USB, the drivers' CUPS on the loopback), one after the other per printer, and each job's state
+  follows the printer's job (Get-Job-Attributes), so phones see printing, stopped (out of paper...), done.
+- **Who may print**: only devices on this computer's own networks (the address must be in the subnet of one
+  of its interfaces, or link-local) reach the server; other connections are closed at once. With **Ask before
+  a new device prints** (on by default once sharing is on), the first job of a device the person never
+  answered for waits (pending-held) while a notification asks **Allow** or **Block**; the answer is
+  remembered per address and listed in the card, where it can be forgotten. No answer in 10 minutes cancels
+  the waiting jobs.
+- **Running**: a foreground service (`specialUse`) with a quiet notification keeps the app alive while a
+  printer is shared, also after a restart (`BOOT_COMPLETED`). While sharing, the app keeps looking for USB
+  printers and the drivers' queues, so the shared printer is there without opening the window. A USB printer
+  that is unplugged stops being announced and comes back when plugged in. The computer's own shared printers
+  are not listed again among the network printers.
+- **TLS**: an EC key in the Android keystore with a self-signed certificate, made once; the key never leaves
+  the keystore. Without it, only plain IPP is announced.
+- `http://<computer>:8632/` is a small page with the shared printers and their state (the records' `adminurl`).
+
 ### Keyboard and mouse
 
 | Keys | What |
@@ -141,9 +184,14 @@ core/  http/   HttpWire (HTTP/1.1: Content-Length, chunked, EOF), SocketTranspor
        wsd/    Soap (SOAP 1.2 envelopes, faults), WsDiscovery (probe, ProbeMatches, metadata, scanner entries),
                WsScan (WsdScanClient, capabilities, scan ticket, MTOM parts)
        Devices (endpoints, DNS-SD records grouped by UUID, typed addresses), Scanning (choices, regions, pages)
+       raster/RasterReader (PWG and Apple raster readers, RasterTranscoder), http/HttpServer (server side of HTTP/1.1)
+       share/  IppShareServer (the IPP operations), ShareHttpServer (sockets, keep-alive, web page),
+               SharedAttributes, ShareFormats (what reaches the printer how), ShareRecords (DNS-SD TXT),
+               ShareJobs (queue), ClientTicket, LocalNetworks
 src/   net/NetworkDiscovery (NsdManager), net/WsdDiscovery (WS-Discovery over UDP), usb/UsbPrinters (IPP over USB), Connections, PrinterStatus,
        print/ (PcPrintService, Capabilities, JobSender, AdvancedOptionsActivity), render/ (PdfRasterizer, TestPage),
-       scan/ (ScanJobs, ScanOutput), ShareProvider, MainViewModel, ui/ (Compose)
+       scan/ (ScanJobs, ScanOutput), ShareProvider, MainViewModel, ui/ (Compose),
+       share/ (PrinterSharing, ShareForwarder, ShareAccess, ShareAdvertiser, ServerTls, SharingService)
 ```
 
 **IPP over USB**: a printer exposes interfaces of class 7 (printer), subclass 1, protocol 4; each carries one HTTP
@@ -174,7 +222,10 @@ Keep the machine free: `systemd-run --user --scope -p MemoryMax=2G tools/typeche
 
 In the VM: open Printers & scanners, add a printer by address, print a test page, scan; print from any app and
 watch the print notification. An IPP Everywhere printer can be simulated on another machine with CUPS'
-`ippeveprinter` (and a scanner with `airscan` test tools or any eSCL scanner on the LAN).
+`ippeveprinter` (and a scanner with `airscan` test tools or any eSCL scanner on the LAN). Printer sharing: turn
+on **Share this printer**, then print from a phone on the same Wi-Fi (iPhone print dialog, Android's default print
+service), or check from another computer with `ippfind` and `ipptool -tv ipp://<computer>:8632/ipp/print/<id>
+ipp-everywhere.test`.
 
 ## Build integration
 
@@ -186,11 +237,17 @@ watch the print notification. An IPP Everywhere printer can be simulated on anot
   connects to `pc-containerd` (PcTerminal's policy) and may use the network and USB host devices.
 - Printer drivers need PcTerminal's `pc-containerd` in the build (it is, in `device.mk`). Without it the drivers
   page says so and everything else works.
+- Printer sharing: `system_app` may already bind TCP ports and use the keystore; the foreground service, the
+  boot receiver and `START_FOREGROUND_SERVICES_FROM_BACKGROUND` (privapp allowlist) are in this repository,
+  and `POST_NOTIFICATIONS` is granted by default (`default-permissions-pcprint.xml`).
 
 ## Limits
 
 - Without the optional drivers, only driverless printers (IPP Everywhere, AirPrint, Mopria, IPP over USB).
 - Printers that ask for a login (IPP authentication) are refused with a message; the app has no login prompt.
+- Printer sharing: one document per job, no IPP authentication, no Identify-Printer; page ranges and several
+  pages a sheet are done by the device that prints. Sharing runs while the person is logged in (the app runs
+  as their user).
 - Scanners: eSCL, and WS-Scan when turned on. Scanners that only offer PDF are split into PNG pages so each
   page can be moved and rotated. WS-Scan: devices that answer the probe without `XAddrs` (they expect a Resolve)
   and IPv6-only devices are not listed yet; the scanner's own scan button (WS-Scan's scan-to-PC events) is not used.

@@ -12,6 +12,14 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Privileged: grants itself access to IPP-over-USB printers instead of asking (UsbManager.grantPermission). -->
     <uses-permission android:name="android.permission.MANAGE_USB" />
+    <!-- Printer sharing: the server runs in a foreground service with a notification while a printer is
+         shared, also after a restart (from the background, signature|privileged), and asks before a new
+         device prints. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature android:name="android.software.print" android:required="false" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
@@ -77,6 +85,30 @@
                 android:name="android.printservice"
                 android:resource="@xml/printservice" />
         </service>
+
+        <!-- specialUse: an IPP print server waiting for phones and computers fits no other type. -->
+        <service
+            android:name=".share.SharingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Printer sharing: an IPP print server for the printers the user shares with the local network" />
+        </service>
+
+        <receiver
+            android:name=".share.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Allow and Block on the notification that asks about a new device. -->
+        <receiver
+            android:name=".share.AccessReceiver"
+            android:exported="false" />
 
         <provider
             android:name=".ShareProvider"

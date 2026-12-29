@@ -4,5 +4,7 @@
     <privapp-permissions package="org.lineageos.pcprint">
         <!-- IPP-over-USB printers: UsbManager.grantPermission for itself, without a dialog. -->
         <permission name="android.permission.MANAGE_USB" />
+        <!-- Printer sharing comes back after a restart, from the background. -->
+        <permission name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
     </privapp-permissions>
 </permissions>

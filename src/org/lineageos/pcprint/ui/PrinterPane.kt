@@ -72,6 +72,7 @@ import org.lineageos.pcprint.core.ipp.MediaNames
 import org.lineageos.pcprint.core.ipp.PrinterDescription
 import org.lineageos.pcprint.core.ipp.StateReasons
 import org.lineageos.pcprint.core.ipp.Supply
+import org.lineageos.pcprint.share.PrinterSharing
 
 private const val POLL_MS = 5000L
 private const val MAX_PAPER_NAMES = 8
@@ -97,6 +98,7 @@ fun PrinterPane(vm: MainViewModel, entry: PrinterEntry) {
                 val cards = buildList<@Composable () -> Unit> {
                     if (description.supplies.isNotEmpty()) add { SuppliesCard(description.supplies) }
                     add { QueueCard(vm, entry, status.jobs) }
+                    if (entry.origin in PrinterSharing.SHAREABLE) add { SharingCard(vm, entry) }
                     add { FeaturesCard(entry, description) }
                 }
                 CardColumns(cards)

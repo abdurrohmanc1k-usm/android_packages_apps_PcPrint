@@ -26,6 +26,7 @@ import org.lineageos.pcprint.drivers.CupsDrivers
 import org.lineageos.pcprint.drivers.DriversState
 import org.lineageos.pcprint.net.NetworkDiscovery
 import org.lineageos.pcprint.net.WsdDiscovery
+import org.lineageos.pcprint.share.PrinterSharing
 import org.lineageos.pcprint.usb.UsbBridge
 import org.lineageos.pcprint.usb.UsbIppDevice
 import org.lineageos.pcprint.usb.UsbPrinters
@@ -61,8 +62,10 @@ class PrintServices(val app: Application) {
     private val usbScanners = MutableStateFlow<Set<String>>(emptySet())
     private val probedUsb = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
-    val printers: StateFlow<List<PrinterEntry>> = combine(network.records, usb.devices, settings.saved, drivers.queues) { records, devices, saved, queues ->
-        val found = ServiceRecords.printersOf(records.values.toList())
+    val printers: StateFlow<List<PrinterEntry>> = combine(network.records, usb.devices, settings.saved, drivers.queues, settings.shareUuids) { records, devices, saved, queues, shared ->
+        // This computer's own shared printers come back from the network: they are not listed twice.
+        val own = shared.values.toSet()
+        val found = ServiceRecords.printersOf(records.values.toList()).filterNot { it.uuid?.lowercase()?.removePrefix("urn:uuid:") in own }
         val foundKeys = found.flatMap { it.endpoints }.map { it.key }.toSet()
         val added = saved.filterNot { it.endpoint.key in foundKeys }.map { it.toEntry() }
         (devices.map(::usbPrinterOf) + found + added + queues).sortedWith(compareBy({ it.origin != Origin.USB }, { it.name.lowercase() }))
@@ -83,9 +86,13 @@ class PrintServices(val app: Application) {
 
     private var users = 0
 
+    /** Printers shared with phones and other computers on the network (off until the person shares one). */
+    val sharing = PrinterSharing(this)
+
     init {
         usb.devices.onEach { devices -> devices.filter { probedUsb.add(it.key) }.forEach(::probeUsbScanner) }.launchIn(scope)
         settings.isWsdEnabled.onEach { refreshWsd() }.launchIn(scope)
+        sharing.start()
     }
 
     /** WS-Scan discovery runs while a window or the print service is open and the person turned it on. */
