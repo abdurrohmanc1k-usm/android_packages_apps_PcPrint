@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
@@ -58,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 // The look shared by the PC apps (Files, Network manager, Task Manager, Diagnostics): a sidebar on the
 // window's container color, pages of big rounded cards with generous padding, tonal accents.
@@ -108,7 +108,7 @@ fun IconTile(icon: ImageVector, accent: Accent = Accent.PRIMARY, size: Dp = 48.d
 /** A page that scrolls as a whole: centered, at most [PAGE_MAX_WIDTH] wide, its blocks [GAP] apart. */
 @Composable
 fun ScrollingPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+    Box(modifier.fillMaxSize().desktopVerticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = PAGE_MAX_WIDTH).fillMaxWidth().padding(PAGE_PADDING),
             verticalArrangement = Arrangement.spacedBy(GAP),

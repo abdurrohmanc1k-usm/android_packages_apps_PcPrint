@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -53,6 +52,7 @@ import org.lineageos.pcprint.R
 import org.lineageos.pcprint.core.AppCommand
 import org.lineageos.pcprint.core.Origin
 import org.lineageos.pcprint.core.Shortcuts
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 /** Every dialog of the window, by kind. */
 private val DIALOGS: Map<Class<out AppDialog>, @Composable (MainViewModel, AppDialog) -> Unit> = mapOf(
@@ -253,7 +253,7 @@ private fun ShortcutsDialog(vm: MainViewModel) {
         modifier = Modifier.widthIn(min = 440.dp),
         confirm = { DialogButton(stringResource(R.string.action_close)) { vm.dialog = null } },
     ) {
-        Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.heightIn(max = 420.dp).desktopVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SHORTCUT_NAMES.forEach { (command, name) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(name), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))

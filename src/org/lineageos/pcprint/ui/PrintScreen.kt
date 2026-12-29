@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DocumentScanner
@@ -87,6 +86,7 @@ import org.lineageos.pcprint.core.Shortcuts
 import org.lineageos.pcprint.core.ipp.PrinterState
 import org.lineageos.pcprint.core.ipp.StateReasons
 import org.lineageos.pcprint.drivers.DriversState
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 private const val STATUS_REFRESH_MS = 60_000L
 
@@ -245,7 +245,7 @@ private fun Sidebar(vm: MainViewModel, isCompact: Boolean) {
     val states by vm.services.status.states.collectAsState()
     val drivers by vm.services.drivers.state.collectAsState()
     Column(
-        Modifier.width(RAIL_WIDTH.takeIf { isCompact } ?: SIDEBAR_WIDTH).fillMaxHeight().verticalScroll(rememberScrollState())
+        Modifier.width(RAIL_WIDTH.takeIf { isCompact } ?: SIDEBAR_WIDTH).fillMaxHeight().desktopVerticalScroll(rememberScrollState())
             .padding(horizontal = 12.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally.takeIf { isCompact } ?: Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(4.dp),
