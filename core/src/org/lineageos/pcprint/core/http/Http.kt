@@ -86,7 +86,7 @@ object HttpWire {
         return parts.getOrNull(1)?.toIntOrNull()?.takeIf { parts[0].startsWith("HTTP/") } ?: throw IOException("bad status line")
     }
 
-    private fun readHeaders(input: InputStream): Map<String, String> {
+    internal fun readHeaders(input: InputStream): Map<String, String> {
         val headers = mutableMapOf<String, String>()
         while (true) {
             val line = readLine(input) ?: throw IOException("connection closed")
@@ -141,7 +141,7 @@ object HttpWire {
     }
 
     /** A CRLF (or LF) terminated line, without it; null at EOF before any byte. */
-    private fun readLine(input: InputStream): String? {
+    internal fun readLine(input: InputStream): String? {
         val out = ByteArrayOutputStream()
         while (true) {
             val b = input.read()

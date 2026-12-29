@@ -20,6 +20,10 @@
   for it). Scripts and parsers in `core/drivers/` (`CupsSetup`, `Drivers`, `DeviceIds`, `AptProgress`); the
   container client copies PcTerminal's JSON line protocol. USB printers reach CUPS through `UsbBridge` (loopback
   port per printer), never by passing the device into the container.
+- Printer sharing (opt-in, "Share this printer"): the IPP server, HTTP server side, attribute rewriting,
+  DNS-SD TXT and raster transcoding are in `core/share`, `core/http/HttpServer.kt` and `core/raster/RasterReader.kt`;
+  `src/share/` wires sockets, NsdManager, the keystore (TLS), the foreground service and the notifications.
+  Jobs always print through `JobSender` and `Connections`, never a separate path.
 - Saved scans go through MediaStore of the running user (HSUM: user 10); never hardcode /storage paths.
 - No third-party code: AOSP's BuiltInPrintService and CUPS are protocol references only, nothing is copied.
 - README in English, ending with the Credits section. Commits: no AI attribution lines.

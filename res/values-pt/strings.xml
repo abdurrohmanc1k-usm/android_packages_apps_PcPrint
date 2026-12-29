@@ -269,6 +269,27 @@
     <string name="wizard_driver_chosen">Driver: %1$s</string>
     <string name="wizard_adding">Adicionando a impressora</string>
 
+    <!-- Compartilhamento de impressoras. -->
+    <string name="section_sharing">Compartilhamento</string>
+    <string name="share_printer">Compartilhar esta impressora</string>
+    <string name="share_printer_off">Permite que celulares, tablets e outros computadores desta rede imprimam aqui.</string>
+    <string name="share_printer_on">Os aparelhos desta rede a veem como %1$s.</string>
+    <string name="share_ask">Perguntar antes de um aparelho novo imprimir</string>
+    <string name="share_ask_hint">A primeira impressão de cada aparelho espera você permitir.</string>
+    <string name="share_device_allowed">Pode imprimir</string>
+    <string name="share_device_blocked">Bloqueado</string>
+    <string name="action_forget_device">Esquecer este aparelho</string>
+    <string name="share_error">O compartilhamento não começou. Desligue e ligue de novo.</string>
+    <string name="channel_sharing">Compartilhamento de impressoras</string>
+    <string name="channel_print_requests">Pedidos de impressão</string>
+    <string name="notification_sharing_title">Compartilhando impressoras</string>
+    <string name="notification_sharing_text">Os aparelhos desta rede podem imprimir em %1$s.</string>
+    <string name="notification_sharing_waiting">As impressoras compartilhadas aparecem quando estiverem conectadas.</string>
+    <string name="notification_request_title">Imprimir de %1$s?</string>
+    <string name="notification_request_text">%1$s quer imprimir em %2$s.</string>
+    <string name="action_allow">Permitir</string>
+    <string name="action_block">Bloquear</string>
+
     <plurals name="pages_count">
         <item quantity="one">%1$d página</item>
         <item quantity="other">%1$d páginas</item>

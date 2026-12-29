@@ -191,6 +191,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun removePrinter(entry: PrinterEntry) {
         if (selected?.id == entry.id) selected = null
+        services.settings.setShared(entry.id, false)
         if (entry.origin != Origin.DRIVER) {
             services.settings.removePrinter(entry.id)
             messages.trySend(UiMessage(R.string.message_printer_removed, listOf(entry.name)))
@@ -201,6 +202,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             messages.trySend(UiMessage(if (result.isSuccess) R.string.message_printer_removed else R.string.drivers_error_remove_queue, listOf(entry.name)))
         }
     }
+
+    // Printer sharing.
+
+    /** "Share this printer": other devices on the network print on it through this computer. */
+    fun setShared(entry: PrinterEntry, isShared: Boolean) = services.settings.setShared(entry.id, isShared)
+
+    fun setAskingNewDevices(isAsking: Boolean) = services.settings.setAskingNewDevices(isAsking)
+
+    /** The device asks again the next time it prints. */
+    fun forgetShareDevice(address: String) = services.settings.forgetShareDevice(address)
 
     // Printer drivers.
 

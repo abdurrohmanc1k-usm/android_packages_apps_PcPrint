@@ -8,6 +8,7 @@ import kotlinx.coroutines.isActive
 import kotlin.coroutines.coroutineContext
 import org.lineageos.pcprint.Connections
 import org.lineageos.pcprint.core.PrinterEntry
+import org.lineageos.pcprint.core.ipp.IppAttribute
 import org.lineageos.pcprint.core.ipp.IppClient
 import org.lineageos.pcprint.core.ipp.IppStatus
 import org.lineageos.pcprint.core.ipp.IppStatusException
@@ -43,10 +44,11 @@ class JobSender(private val context: Context, private val connections: Connectio
         pdf: File,
         jobName: String,
         isCancelled: () -> Boolean,
+        extras: List<IppAttribute> = emptyList(),
         onProgress: (Float) -> Unit,
     ): PreparedJob {
         val plan = JobPlanner.plan(description, options)
-        val ticket = JobTicket(jobName, plan.format.mime, plan.attributes)
+        val ticket = JobTicket(jobName, plan.format.mime, plan.attributes + extras)
         val raster = plan.raster ?: return PreparedJob(ticket, pdf, plan.documentCopies, isTemporary = false)
         val media = MediaNames.parse(options.media) ?: throw IOException("unknown paper size ${options.media}")
         val out = File.createTempFile("job", ".ras", jobsDir)

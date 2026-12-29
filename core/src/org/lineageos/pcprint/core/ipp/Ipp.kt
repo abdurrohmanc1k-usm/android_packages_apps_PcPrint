@@ -1,8 +1,10 @@
 package org.lineageos.pcprint.core.ipp
 
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.BufferUnderflowException
 
@@ -48,6 +50,8 @@ object IppTag {
 object IppOperation {
     const val PRINT_JOB = 0x0002
     const val VALIDATE_JOB = 0x0004
+    const val CREATE_JOB = 0x0005
+    const val SEND_DOCUMENT = 0x0006
     const val CANCEL_JOB = 0x0008
     const val GET_JOB_ATTRIBUTES = 0x0009
     const val GET_JOBS = 0x000A
@@ -56,12 +60,20 @@ object IppOperation {
 
 object IppStatus {
     const val OK = 0x0000
+    const val CLIENT_ERROR_BAD_REQUEST = 0x0400
+    const val CLIENT_ERROR_FORBIDDEN = 0x0401
     const val CLIENT_ERROR_NOT_AUTHORIZED = 0x0403
     const val CLIENT_ERROR_NOT_POSSIBLE = 0x0404
     const val CLIENT_ERROR_NOT_FOUND = 0x0406
+    const val CLIENT_ERROR_REQUEST_ENTITY_TOO_LARGE = 0x0408
     const val CLIENT_ERROR_DOCUMENT_FORMAT_NOT_SUPPORTED = 0x040A
+    const val CLIENT_ERROR_COMPRESSION_NOT_SUPPORTED = 0x040F
+    const val SERVER_ERROR_INTERNAL_ERROR = 0x0500
+    const val SERVER_ERROR_OPERATION_NOT_SUPPORTED = 0x0501
+    const val SERVER_ERROR_VERSION_NOT_SUPPORTED = 0x0503
     const val SERVER_ERROR_BUSY = 0x0507
     const val SERVER_ERROR_NOT_ACCEPTING_JOBS = 0x0506
+    const val SERVER_ERROR_MULTIPLE_DOCUMENT_JOBS_NOT_SUPPORTED = 0x0509
 
     fun isSuccess(status: Int): Boolean = status in 0x0000..0x00FF
 }
@@ -153,6 +165,9 @@ class IppBuilder(private val code: Int, private val requestId: Int) {
 
     fun collection(name: String, value: IppValue.Collection) = add(IppTag.BEGIN_COLLECTION, name, value)
 
+    /** An attribute as it is, with all its values. */
+    fun attribute(attribute: IppAttribute) = add(attribute.tag, attribute.name, *attribute.values.toTypedArray())
+
     /** attributes-charset and attributes-natural-language, first in every request. */
     fun operationStart(language: String): IppBuilder =
         group(IppTag.OPERATION).text(IppTag.CHARSET, "attributes-charset", "utf-8")
@@ -224,6 +239,39 @@ object IppCodec {
     }
 
     // Decoding.
+
+    /**
+     * The IPP part of a request body (version to end-of-attributes) from a stream that goes on with the
+     * document, which is left unread. Every attribute, collection member included, is a tag, a name and a
+     * value, each with its length, so the message can be cut without decoding it.
+     */
+    fun readHead(input: InputStream, maxBytes: Int = MAX_HEAD): ByteArray {
+        val data = DataInputStream(input)
+        val out = ByteArrayOutputStream()
+        val start = ByteArray(8)
+        data.readFully(start)
+        out.write(start)
+        while (true) {
+            val tag = data.readUnsignedByte()
+            out.write(tag)
+            if (tag == IppTag.END) return out.toByteArray()
+            if (IppTag.isDelimiter(tag)) continue
+            copyField(data, out)
+            copyField(data, out)
+            if (out.size() > maxBytes) throw IOException("IPP request too large")
+        }
+    }
+
+    private fun copyField(data: DataInputStream, out: ByteArrayOutputStream) {
+        val length = data.readUnsignedShort()
+        out.write(length shr 8)
+        out.write(length and 0xff)
+        val bytes = ByteArray(length)
+        data.readFully(bytes)
+        out.write(bytes)
+    }
+
+    private const val MAX_HEAD = 1024 * 1024
 
     fun decode(data: ByteArray): IppMessage = try {
         decodeBuffer(ByteBuffer.wrap(data))

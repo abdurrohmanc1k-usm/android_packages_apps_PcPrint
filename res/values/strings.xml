@@ -269,6 +269,27 @@
     <string name="wizard_driver_chosen">Driver: %1$s</string>
     <string name="wizard_adding">Adding the printer</string>
 
+    <!-- Printer sharing. -->
+    <string name="section_sharing">Sharing</string>
+    <string name="share_printer">Share this printer</string>
+    <string name="share_printer_off">Let phones, tablets and other computers on this network print here.</string>
+    <string name="share_printer_on">Devices on this network see it as %1$s.</string>
+    <string name="share_ask">Ask before a new device prints</string>
+    <string name="share_ask_hint">The first print from each device waits until you allow it.</string>
+    <string name="share_device_allowed">Can print</string>
+    <string name="share_device_blocked">Blocked</string>
+    <string name="action_forget_device">Forget this device</string>
+    <string name="share_error">Sharing did not start. Turn it off and on again.</string>
+    <string name="channel_sharing">Printer sharing</string>
+    <string name="channel_print_requests">Print requests</string>
+    <string name="notification_sharing_title">Sharing printers</string>
+    <string name="notification_sharing_text">Devices on this network can print on %1$s.</string>
+    <string name="notification_sharing_waiting">The shared printers show up when they are connected.</string>
+    <string name="notification_request_title">Print from %1$s?</string>
+    <string name="notification_request_text">%1$s wants to print on %2$s.</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_block">Block</string>
+
     <plurals name="pages_count">
         <item quantity="one">%1$d page</item>
         <item quantity="other">%1$d pages</item>
