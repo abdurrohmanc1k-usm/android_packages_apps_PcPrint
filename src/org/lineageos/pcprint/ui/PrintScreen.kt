@@ -208,6 +208,9 @@ private fun HeaderMenu(vm: MainViewModel, printer: PrinterEntry?) {
             val entries = printer?.let { printerEntries(vm, it, context) }.orEmpty() + listOf(
                 null,
                 MenuEntry(context.getString(R.string.drivers_title), Icons.Filled.Extension) { vm.openDrivers() },
+                MenuEntry(context.getString(R.string.action_find_wsd), checked = vm.isWsdEnabled) {
+                    vm.setWsdEnabled(!vm.isWsdEnabled)
+                },
                 MenuEntry(context.getString(R.string.action_shortcuts), Icons.Filled.Keyboard, Shortcuts.labelFor(AppCommand.SHORTCUTS)) {
                     vm.run(AppCommand.SHORTCUTS)
                 },

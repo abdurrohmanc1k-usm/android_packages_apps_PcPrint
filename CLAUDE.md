@@ -6,7 +6,7 @@
 - The project stopped writing new tests (the owner's decision): verify on the host with the tools above and in
   the VM. Do not add a tests/ dir.
 - Protocol logic goes in `core/` (plain Kotlin, no Android: IPP codec and client, job planning, PWG/Apple
-  raster, eSCL, DNS-SD records, addresses, scan planning, shortcuts). `src/` wires Android (NsdManager, USB
+  raster, eSCL, WS-Scan and WS-Discovery, DNS-SD records, addresses, scan planning, shortcuts). `src/` wires Android (NsdManager, USB
   host, PrintService, PdfRenderer, MediaStore) and draws with Compose like PcFiles.
 - Tables over if/else: problem texts (`Texts`), menus and dialogs by class (`Menus.kt`, `Dialogs.kt`), format
   rules (`JobPlanner.FORMAT_RULES`), sheet-back transforms (`SheetBack`), error rules (`DeviceErrors`), the

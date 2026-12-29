@@ -37,6 +37,9 @@ data class PrinterEntry(
     val preferredEndpoints: List<Endpoint> get() = endpoints.sortedByDescending { (it as? Endpoint.Network)?.isTls == true }
 }
 
+/** How a scanner is driven: eSCL (AirScan, found by DNS-SD or over IPP-USB) or WS-Scan (found by WS-Discovery). */
+enum class ScanProtocol { ESCL, WSD }
+
 data class ScannerEntry(
     val id: String,
     val name: String,
@@ -44,6 +47,7 @@ data class ScannerEntry(
     val endpoints: List<Endpoint>,
     val origin: Origin,
     val uuid: String? = null,
+    val protocol: ScanProtocol = ScanProtocol.ESCL,
 ) {
     val preferredEndpoints: List<Endpoint> get() = endpoints.sortedByDescending { (it as? Endpoint.Network)?.isTls == true }
 }

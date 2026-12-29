@@ -154,18 +154,36 @@ class ScannedDocument(val bytes: ByteArray, val type: String)
 class NoMorePagesException : IOException("no more pages")
 
 /**
+ * What the scan screen needs from a scanner, whatever protocol it speaks: eSCL ([EsclClient]) or WS-Scan
+ * ([org.lineageos.pcprint.core.wsd.WsdScanClient]). A job is named by the string [createJob] returns.
+ */
+interface ScanClient {
+    fun capabilities(): ScannerCaps
+
+    fun status(): ScannerStatus
+
+    fun createJob(settings: ScanSettings): String
+
+    /** The next page; [NoMorePagesException] when there is none. */
+    fun nextDocument(jobPath: String): ScannedDocument
+
+    /** Ends the job; never throws. */
+    fun deleteJob(jobPath: String)
+}
+
+/**
  * eSCL requests (Mopria/Apple AirScan): capabilities, status, a scan job and its pages. [root] is the
  * resource path of the DNS-SD record (rs), /eSCL by default.
  */
-class EsclClient(private val transport: HttpTransport, root: String, private val sleep: (Long) -> Unit = Thread::sleep) {
+class EsclClient(private val transport: HttpTransport, root: String, private val sleep: (Long) -> Unit = Thread::sleep) : ScanClient {
     private val root = "/" + root.trim('/')
 
-    fun capabilities(): ScannerCaps = ScannerCaps.parse(get("$root/ScannerCapabilities"))
+    override fun capabilities(): ScannerCaps = ScannerCaps.parse(get("$root/ScannerCapabilities"))
 
-    fun status(): ScannerStatus = ScannerStatus.parse(get("$root/ScannerStatus"))
+    override fun status(): ScannerStatus = ScannerStatus.parse(get("$root/ScannerStatus"))
 
     /** The job's path, from the Location of the 201 answer. */
-    fun createJob(settings: ScanSettings): String {
+    override fun createJob(settings: ScanSettings): String {
         val body = HttpBody.of("text/xml", settings.toXml().toByteArray(Charsets.UTF_8))
         val response = retryBusy { transport.exchange(HttpRequest("POST", "$root/ScanJobs", body)) }
         if (response.status != 201 && !response.isSuccess) throw HttpStatusException(response.status)
@@ -174,7 +192,7 @@ class EsclClient(private val transport: HttpTransport, root: String, private val
     }
 
     /** The next page; [NoMorePagesException] when there is none (404). */
-    fun nextDocument(jobPath: String): ScannedDocument {
+    override fun nextDocument(jobPath: String): ScannedDocument {
         val response = retryBusy(attempts = PAGE_ATTEMPTS) { transport.exchange(HttpRequest("GET", "$jobPath/NextDocument")) }
         if (response.status == 404) throw NoMorePagesException()
         if (!response.isSuccess) throw HttpStatusException(response.status)
@@ -182,7 +200,7 @@ class EsclClient(private val transport: HttpTransport, root: String, private val
         return ScannedDocument(response.body, type)
     }
 
-    fun deleteJob(jobPath: String) {
+    override fun deleteJob(jobPath: String) {
         runCatching { transport.exchange(HttpRequest("DELETE", jobPath)) }
     }
 

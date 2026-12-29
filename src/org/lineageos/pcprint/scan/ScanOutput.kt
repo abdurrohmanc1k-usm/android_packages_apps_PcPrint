@@ -14,6 +14,7 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import java.time.LocalDateTime
+import org.lineageos.pcprint.core.SaveFolder
 import org.lineageos.pcprint.core.SaveFormat
 import org.lineageos.pcprint.core.ScanNames
 
@@ -21,15 +22,15 @@ import org.lineageos.pcprint.core.ScanNames
 class SavedScan(val uris: List<Uri>, val folder: String, val format: SaveFormat)
 
 /**
- * Writes the pages as one PDF in Documents/Scans or as images in Pictures/Scans, through MediaStore for
- * the user the app runs as; or into the cache to share without keeping a copy.
+ * Writes the pages as one PDF in Documents/Scans or as images in Pictures/Scans (or both in Download),
+ * through MediaStore for the user the app runs as; or into the cache to share without keeping a copy.
  */
 class ScanOutput(private val context: Context) {
     private val shareDir get() = File(context.cacheDir, "shared").apply { mkdirs() }
 
-    fun save(pages: List<ScanPage>, format: SaveFormat): SavedScan {
+    fun save(pages: List<ScanPage>, format: SaveFormat, folder: SaveFolder): SavedScan {
         val base = baseName()
-        val target = TARGETS.getValue(format)
+        val target = FOLDERS.getValue(folder)(format)
         val uris = if (format == SaveFormat.PDF) {
             listOf(insert(target, "$base.pdf", format.mime) { writePdf(pages, it) })
         } else {
@@ -115,6 +116,11 @@ class ScanOutput(private val context: Context) {
             SaveFormat.PDF to Target(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), "${Environment.DIRECTORY_DOCUMENTS}/Scans"),
             SaveFormat.JPEG to Target(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), "${Environment.DIRECTORY_PICTURES}/Scans"),
             SaveFormat.PNG to Target(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), "${Environment.DIRECTORY_PICTURES}/Scans"),
+        )
+        private val DOWNLOADS = Target(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), Environment.DIRECTORY_DOWNLOADS)
+        private val FOLDERS: Map<SaveFolder, (SaveFormat) -> Target> = mapOf(
+            SaveFolder.SCANS to { format -> TARGETS.getValue(format) },
+            SaveFolder.DOWNLOADS to { _ -> DOWNLOADS },
         )
     }
 }

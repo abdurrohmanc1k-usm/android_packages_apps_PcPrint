@@ -33,6 +33,7 @@
     <string name="action_add">Adicionar</string>
     <string name="action_open">Abrir</string>
     <string name="action_shortcuts">Atalhos de teclado</string>
+    <string name="action_find_wsd">Procurar scanners de rede antigos</string>
     <string name="action_preview">Prévia</string>
     <string name="action_scan">Digitalizar</string>
     <string name="action_scan_more">Digitalizar outra página</string>
@@ -174,6 +175,7 @@
     <string name="field_resolution">Resolução</string>
     <string name="field_area">Área</string>
     <string name="field_save_as">Salvar como</string>
+    <string name="field_save_in">Salvar em</string>
     <string name="source_flatbed">Vidro</string>
     <string name="source_feeder">Alimentador de documentos</string>
     <string name="source_feeder_duplex">Alimentador, frente e verso</string>
@@ -190,6 +192,8 @@
     <string name="save_pdf">PDF, todas as páginas em um arquivo</string>
     <string name="save_jpeg">JPEG, uma imagem por página</string>
     <string name="save_png">PNG, uma imagem por página</string>
+    <string name="folder_scans">Pasta Scans em Documentos ou Imagens</string>
+    <string name="folder_downloads">Downloads</string>
     <string name="scan_feeder_empty_hint">Coloque as folhas no alimentador de documentos.</string>
     <string name="scan_shortcut_hint">%1$s digitaliza mais uma página.</string>
     <string name="glass_hint">Faça uma prévia para ver o que está no vidro. Arraste para marcar a área a digitalizar.</string>

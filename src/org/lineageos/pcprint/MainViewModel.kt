@@ -307,7 +307,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val caps = withContext(Dispatchers.IO) { scanJobs.capabilities(entry) }
                 val status = withContext(Dispatchers.IO) { runCatching { services.connections.withScanner(entry) { it.status() } }.getOrNull() }
                 update(entry) { s ->
-                    val choices = s.choices?.let { c -> caps.sources[c.source]?.let { ScanPlanner.fitTo(it, c) } } ?: ScanPlanner.defaultsFor(caps)
+                    val choices = s.choices?.let { c -> caps.sources[c.source]?.let { ScanPlanner.fitTo(it, c) } } ?: ScanPlanner.defaultsFor(caps)?.copy(folder = services.settings.saveFolder)
                     s.copy(caps = caps, choices = choices, busy = null, feederHasPaper = status?.adfState?.let { status.hasPaperInFeeder })
                 }
             } catch (e: CancellationException) {
@@ -323,7 +323,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val caps = stateOf(entry).caps ?: return
         val input = caps.sources[choices.source] ?: return
         update(entry) { it.copy(choices = ScanPlanner.fitTo(input, choices)) }
+        services.settings.saveFolder = choices.folder
     }
+
+    val isWsdEnabled: Boolean get() = services.settings.isWsdEnabled.value
+
+    /** Turns the search for WS-Scan scanners on or off. */
+    fun setWsdEnabled(isEnabled: Boolean) = services.settings.setWsdEnabled(isEnabled)
 
     fun setSelection(entry: ScannerEntry, selection: Selection) {
         val choices = stateOf(entry).choices ?: return
@@ -423,12 +429,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun save(entry: ScannerEntry) {
         val state = stateOf(entry)
-        val format = state.choices?.saveFormat ?: return
+        val choices = state.choices ?: return
+        val format = choices.saveFormat
+        val folder = choices.folder
         if (state.pages.isEmpty || state.busy != null) return
         update(entry) { it.copy(busy = ScanBusy.SAVE) }
         viewModelScope.launch {
             try {
-                val saved = withContext(Dispatchers.IO) { output.save(state.pages.pages, format) }
+                val saved = withContext(Dispatchers.IO) { output.save(state.pages.pages, format, folder) }
                 val first = saved.uris.first()
                 messages.trySend(
                     UiMessage(R.string.message_scan_saved, listOf(saved.folder), R.string.action_open) { activity ->

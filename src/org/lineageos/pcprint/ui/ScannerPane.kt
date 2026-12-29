@@ -91,6 +91,7 @@ import org.lineageos.pcprint.Texts
 import org.lineageos.pcprint.core.AppCommand
 import org.lineageos.pcprint.core.AreaPreset
 import org.lineageos.pcprint.core.Origin
+import org.lineageos.pcprint.core.SaveFolder
 import org.lineageos.pcprint.core.SaveFormat
 import org.lineageos.pcprint.core.ScanChoices
 import org.lineageos.pcprint.core.ScanPlanner
@@ -130,6 +131,12 @@ private val FORMAT_NAMES: Map<SaveFormat, Int> = mapOf(
     SaveFormat.JPEG to R.string.save_jpeg,
     SaveFormat.PNG to R.string.save_png,
 )
+
+private val FOLDER_NAMES: Map<SaveFolder, Int> = mapOf(
+    SaveFolder.SCANS to R.string.folder_scans,
+    SaveFolder.DOWNLOADS to R.string.folder_downloads,
+)
+
 private val BUSY_TEXTS: Map<ScanBusy, Int> = mapOf(
     ScanBusy.CAPABILITIES to R.string.busy_connecting,
     ScanBusy.PREVIEW to R.string.busy_preview,
@@ -250,6 +257,9 @@ private fun ScanSettingsCard(
             }
             ChoiceField(stringResource(R.string.field_save_as), choices.saveFormat, SaveFormat.entries, { stringResource(FORMAT_NAMES.getValue(it)) }, isFree) {
                 vm.setChoices(entry, choices.copy(saveFormat = it))
+            }
+            ChoiceField(stringResource(R.string.field_save_in), choices.folder, SaveFolder.entries, { stringResource(FOLDER_NAMES.getValue(it)) }, isFree) {
+                vm.setChoices(entry, choices.copy(folder = it))
             }
             if (choices.source != ScanSource.FLATBED && state.feederHasPaper == false) {
                 Text(stringResource(R.string.scan_feeder_empty_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -61,11 +61,20 @@ scanners on the left with a status dot, the selected one on the right.
 - **Scanner** (eSCL, also called AirScan): found by DNS-SD (`_uscan._tcp`, `_uscans._tcp`) and on IPP-over-USB
   printers whose eSCL server answers. Settings: source (glass, document feeder, both sides), color, gray or black
   and white, resolution (the scanner's list), area (whole glass, A4, Letter, A5, 10 x 15 cm, or an area marked by
-  dragging on the preview) and how to save (one PDF, or one JPEG or PNG per page). **Preview** scans the whole
+  dragging on the preview), how to save (one PDF, or one JPEG or PNG per page) and where (**Save in**: the Scans
+  folders, or Downloads; the last choice is remembered). **Preview** scans the whole
   glass at 75 dpi. **Scan** adds pages (all the feeder holds, one from the glass); pages can be opened large,
   reordered, rotated and deleted (buttons on hover, right-click menu, keyboard). **Save** writes to
-  `Documents/Scans` (PDF) or `Pictures/Scans` (images) through MediaStore for the user the app runs as, and offers
-  to open the result; **Share** sends them to another app without keeping a copy.
+  `Documents/Scans` (PDF) or `Pictures/Scans` (images), or to `Download`, through MediaStore for the user the app
+  runs as, and offers to open the result; **Share** sends them to another app without keeping a copy.
+- **Older network scanners** (WS-Scan, the "WSD" scanning Windows uses; **off by default**, More menu > "Find older
+  network scanners"): many multifunction printers that predate AirScan only scan over WS-Scan. When it is on, the app
+  sends a WS-Discovery probe (SOAP over UDP to `239.255.255.250:3702`, for `wsdp:Device` and `wscn:ScanDeviceType`)
+  each time it looks for devices, reads the metadata of every device that answers (WS-Transfer Get) and lists the
+  ones that host a `ScannerServiceType` service, with the same screen and settings as eSCL scanners
+  (GetScannerElements for the capabilities, CreateScanJob, RetrieveImage with its MTOM/XOP image part, CancelJob).
+  A scanner that also speaks eSCL (same UUID or address) is used over eSCL and listed once. Images come as JPEG
+  (`jfif`/`exif`), PNG, BMP (`dib`) or PDF, whichever the scanner offers.
 - **Certificates**: printers sign their own TLS certificates, so a CA check would refuse every one. The app pins
   the certificate a printer shows the first time (SHA-256, per host and port) and refuses a different one later
   until the person chooses **Trust** in the banner.
@@ -127,9 +136,12 @@ core/  http/   HttpWire (HTTP/1.1: Content-Length, chunked, EOF), SocketTranspor
                Get-Jobs, Cancel-Job), PrinterDescription, Media (PWG names), StateReasons, JobPlanner (format,
                ticket, raster plan, page sequence, back side transforms)
        raster/ Raster (row compression shared by PWG raster and Apple raster, both writers, pixel rows)
-       escl/   Escl (ScannerCapabilities, ScannerStatus, ScanSettings, ScanJobs and NextDocument)
+       escl/   Escl (ScanClient, the interface the scan screen uses; ScannerCapabilities, ScannerStatus, ScanSettings,
+               ScanJobs and NextDocument)
+       wsd/    Soap (SOAP 1.2 envelopes, faults), WsDiscovery (probe, ProbeMatches, metadata, scanner entries),
+               WsScan (WsdScanClient, capabilities, scan ticket, MTOM parts)
        Devices (endpoints, DNS-SD records grouped by UUID, typed addresses), Scanning (choices, regions, pages)
-src/   net/NetworkDiscovery (NsdManager), usb/UsbPrinters (IPP over USB), Connections, PrinterStatus,
+src/   net/NetworkDiscovery (NsdManager), net/WsdDiscovery (WS-Discovery over UDP), usb/UsbPrinters (IPP over USB), Connections, PrinterStatus,
        print/ (PcPrintService, Capabilities, JobSender, AdvancedOptionsActivity), render/ (PdfRasterizer, TestPage),
        scan/ (ScanJobs, ScanOutput), ShareProvider, MainViewModel, ui/ (Compose)
 ```
@@ -179,8 +191,15 @@ watch the print notification. An IPP Everywhere printer can be simulated on anot
 
 - Without the optional drivers, only driverless printers (IPP Everywhere, AirPrint, Mopria, IPP over USB).
 - Printers that ask for a login (IPP authentication) are refused with a message; the app has no login prompt.
-- Scanners: eSCL only (no SANE, no WSD scanning). Scanners that only offer PDF are split into PNG pages so each
-  page can be moved and rotated.
+- Scanners: eSCL, and WS-Scan when turned on. Scanners that only offer PDF are split into PNG pages so each
+  page can be moved and rotated. WS-Scan: devices that answer the probe without `XAddrs` (they expect a Resolve)
+  and IPv6-only devices are not listed yet; the scanner's own scan button (WS-Scan's scan-to-PC events) is not used.
+- USB scanners that are not IPP-over-USB printers (most flatbed scanners) need SANE, which is not here yet. The plan:
+  `sane-backends` and `sane-airscan` from Debian in the same `printers` container the drivers use, the scanner
+  given to the container with pc-containerd's `usb_share` (libusb needs the device node; the IPP-USB bridge trick
+  the printers use does not fit SANE's USB backends), `scanimage -L`, `scanimage -A` and `scanimage --format=png`
+  run through the container's pty like the driver scripts, and their options mapped onto the same screen as a
+  third scan protocol (`ScanProtocol.SANE`). Proprietary backends (Epson's `epkowa`, Brother's `brscan`) stay out.
 
 ## License
 
