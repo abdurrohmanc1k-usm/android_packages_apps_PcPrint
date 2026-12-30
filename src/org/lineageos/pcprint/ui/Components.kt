@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
@@ -59,7 +60,10 @@ import androidx.compose.ui.unit.dp
 val FIELD_SHAPE = RoundedCornerShape(14.dp)
 private val DIALOG_SHAPE = RoundedCornerShape(28.dp)
 
-/** A menu row; [label] is already text. A null entry in a list is a divider. */
+/**
+ * A menu row; [label] is already text. A null entry in a list is a divider. An entry with [checked] is an
+ * on/off option: it shows a switch with its state, and the menu stays open so the switch is seen moving.
+ */
 data class MenuEntry(
     val label: String,
     val icon: ImageVector? = null,
@@ -76,18 +80,24 @@ fun MenuRows(entries: List<MenuEntry?>, onDone: () -> Unit) {
         DropdownMenuItem(
             text = { Text(entry.label) },
             onClick = {
-                onDone()
+                if (entry.checked == null) onDone()
                 entry.onClick()
             },
             enabled = entry.enabled,
-            leadingIcon = (entry.icon ?: Icons.Filled.Check.takeIf { entry.checked == true })?.let { icon ->
+            leadingIcon = entry.icon?.let { icon ->
                 { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) }
             },
-            trailingIcon = entry.shortcut?.let { keys ->
-                { Text(keys, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            },
+            trailingIcon = buildTrailing(entry),
         )
     }
+}
+
+/** An on/off entry's switch, else the entry's shortcut keys, else nothing. */
+private fun buildTrailing(entry: MenuEntry): (@Composable () -> Unit)? {
+    val isOn = entry.checked
+    if (isOn != null) return { Switch(checked = isOn, onCheckedChange = null, enabled = entry.enabled) }
+    val keys = entry.shortcut ?: return null
+    return { Text(keys, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
 /** An icon button with a tooltip. */
