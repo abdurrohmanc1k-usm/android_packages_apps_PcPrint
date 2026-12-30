@@ -202,14 +202,16 @@ fun RowScope.HeaderActions(vm: MainViewModel, printer: PrinterEntry?) {
 private fun HeaderMenu(vm: MainViewModel, printer: PrinterEntry?) {
     var isOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    // Observed, so the switch follows the stored value while the menu stays open.
+    val isWsdEnabled by vm.services.settings.isWsdEnabled.collectAsState()
     Box {
         ToolButton(Icons.Filled.MoreVert, R.string.action_more) { isOpen = true }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             val entries = printer?.let { printerEntries(vm, it, context) }.orEmpty() + listOf(
                 null,
                 MenuEntry(context.getString(R.string.drivers_title), Icons.Filled.Extension) { vm.openDrivers() },
-                MenuEntry(context.getString(R.string.action_find_wsd), checked = vm.isWsdEnabled) {
-                    vm.setWsdEnabled(!vm.isWsdEnabled)
+                MenuEntry(context.getString(R.string.action_find_wsd), checked = isWsdEnabled) {
+                    vm.setWsdEnabled(!isWsdEnabled)
                 },
                 MenuEntry(context.getString(R.string.action_shortcuts), Icons.Filled.Keyboard, Shortcuts.labelFor(AppCommand.SHORTCUTS)) {
                     vm.run(AppCommand.SHORTCUTS)
